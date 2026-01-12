@@ -1,0 +1,100 @@
+<div class="container">
+  <div class="header">
+    <h1>Relatório de Apuração - <%= "#{@apuracao.mes_referencia.to_s.rjust(2, '0')}/#{@apuracao.ano_referencia}" %></h1>
+    <%= link_to "Voltar", @apuracao, class: "btn" %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom: 20px;">Resumo da Apuração</h2>
+    <dl>
+      <dt>Período de Referência:</dt>
+      <dd><%= "#{@apuracao.mes_referencia.to_s.rjust(2, '0')}/#{@apuracao.ano_referencia}" %></dd>
+
+      <dt>Data Início:</dt>
+      <dd><%= @apuracao.data_inicio.strftime("%d/%m/%Y") %></dd>
+
+      <dt>Data Fim:</dt>
+      <dd><%= @apuracao.data_fim.strftime("%d/%m/%Y") %></dd>
+
+      <dt>Finalizada em:</dt>
+      <dd><%= @apuracao.finalizada_em.strftime("%d/%m/%Y %H:%M") %></dd>
+    </dl>
+  </div>
+
+  <div class="card" style="margin-top: 20px;">
+    <h2 style="margin-bottom: 20px;">Cálculo do DAS</h2>
+    <dl>
+      <dt>Receita Bruta Mensal:</dt>
+      <dd><strong><%= number_to_currency(@apuracao.receita_bruta) %></strong></dd>
+
+      <dt>Faixa de Receita:</dt>
+      <dd>
+        <% if @aliquota.faixa[:limite] == Float::INFINITY %>
+          Acima de <%= number_to_currency(720_000.00) %>
+        <% else %>
+          Até <%= number_to_currency(@aliquota.faixa[:limite]) %>
+        <% end %>
+      </dd>
+
+      <dt>Alíquota Aplicada:</dt>
+      <dd><strong><%= @aliquota.percentual %>%</strong></dd>
+
+      <dt>Valor do DAS:</dt>
+      <dd style="font-size: 24px; color: #007bff; font-weight: bold;">
+        <%= number_to_currency(@apuracao.valor_das) %>
+      </dd>
+    </dl>
+
+    <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 4px;">
+      <strong>Fórmula:</strong> Receita Bruta × Alíquota = DAS<br>
+      <%= number_to_currency(@apuracao.receita_bruta) %> × <%= @aliquota.percentual %>% = <%= number_to_currency(@apuracao.valor_das) %>
+    </div>
+  </div>
+
+  <% if @apuracao.notas_fiscais.any? %>
+    <div style="margin-top: 30px;">
+      <h2 style="margin-bottom: 15px;">Detalhamento das Notas Fiscais</h2>
+      <p style="margin-bottom: 15px; color: #6c757d;">
+        Total de notas fiscais processadas: <strong><%= @apuracao.notas_fiscais.count %></strong>
+      </p>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Série</th>
+            <th>Data Emissão</th>
+            <th>Valor Total</th>
+            <th>Valor Base Cálculo</th>
+            <th>CNPJ Emitente</th>
+            <th>CNPJ Destinatário</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @apuracao.notas_fiscais.order(:data_emissao, :numero).each do |nota| %>
+            <tr>
+              <td><%= nota.numero %></td>
+              <td><%= nota.serie %></td>
+              <td><%= nota.data_emissao.strftime("%d/%m/%Y") %></td>
+              <td><%= number_to_currency(nota.valor_total) %></td>
+              <td><%= number_to_currency(nota.valor_base_calculo) %></td>
+              <td><%= nota.cnpj_emitente %></td>
+              <td><%= nota.cnpj_destinatario %></td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr style="background-color: #f8f9fa; font-weight: bold;">
+            <td colspan="3">Total:</td>
+            <td><%= number_to_currency(@apuracao.notas_fiscais.sum(&:valor_total)) %></td>
+            <td><%= number_to_currency(@apuracao.receita_bruta) %></td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  <% end %>
+
+  <div style="margin-top: 30px; padding: 15px; background: #fff3cd; border-radius: 4px; border: 1px solid #ffc107;">
+    <strong>Nota:</strong> Este é um sistema de demonstração. Os cálculos são baseados em uma tabela mockada do Simples Nacional e não devem ser utilizados para fins fiscais reais.
+  </div>
+</div>
