@@ -1,0 +1,37 @@
+<div class="container">
+  <div class="header">
+    <h1>Nota Fiscal #<%= @nota_fiscal.numero %></h1>
+    <%= link_to "Voltar", notas_fiscais_path, class: "btn" %>
+  </div>
+
+  <div class="card">
+    <dl>
+      <dt>Número:</dt>
+      <dd><%= @nota_fiscal.numero %></dd>
+
+      <dt>Série:</dt>
+      <dd><%= @nota_fiscal.serie %></dd>
+
+      <dt>Data de Emissão:</dt>
+      <dd><%= @nota_fiscal.data_emissao.strftime("%d/%m/%Y") %></dd>
+
+      <dt>Valor Total:</dt>
+      <dd><%= number_to_currency(@nota_fiscal.valor_total) %></dd>
+
+      <dt>Valor Base de Cálculo:</dt>
+      <dd><%= number_to_currency(@nota_fiscal.valor_base_calculo) %></dd>
+
+      <dt>Tipo:</dt>
+      <dd><%= @nota_fiscal.tipo.humanize %></dd>
+
+      <dt>CNPJ Emitente:</dt>
+      <dd><%= @nota_fiscal.cnpj_emitente %></dd>
+
+      <dt>CNPJ Destinatário:</dt>
+      <dd><%= @nota_fiscal.cnpj_destinatario %></dd>
+
+      <dt>Criada em:</dt>
+      <dd><%= @nota_fiscal.created_at.strftime("%d/%m/%Y %H:%M") %></dd>
+    </dl>
+  </div>
+</div>

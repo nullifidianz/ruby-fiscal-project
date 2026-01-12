@@ -1,0 +1,64 @@
+<div class="container">
+  <div class="header">
+    <h1>Nova Nota Fiscal</h1>
+    <%= link_to "Voltar", notas_fiscais_path, class: "btn" %>
+  </div>
+
+  <%= form_with model: @nota_fiscal, local: true do |form| %>
+    <% if @nota_fiscal.errors.any? %>
+      <div class="alert alert-error">
+        <h2><%= pluralize(@nota_fiscal.errors.count, "erro") %> impediram esta nota fiscal de ser salva:</h2>
+        <ul>
+          <% @nota_fiscal.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group">
+      <%= form.label :numero %>
+      <%= form.text_field :numero, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :serie %>
+      <%= form.text_field :serie, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :data_emissao %>
+      <%= form.date_field :data_emissao, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :valor_total %>
+      <%= form.number_field :valor_total, step: 0.01, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :valor_base_calculo %>
+      <%= form.number_field :valor_base_calculo, step: 0.01, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :tipo %>
+      <%= form.select :tipo, options_for_select([["Entrada", "entrada"], ["Saída", "saida"]], @nota_fiscal.tipo), {}, { class: "form-control" } %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :cnpj_emitente %>
+      <%= form.text_field :cnpj_emitente, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :cnpj_destinatario %>
+      <%= form.text_field :cnpj_destinatario, class: "form-control" %>
+    </div>
+
+    <div class="form-actions">
+      <%= form.submit "Criar Nota Fiscal", class: "btn btn-primary" %>
+      <%= link_to "Cancelar", notas_fiscais_path, class: "btn" %>
+    </div>
+  <% end %>
+</div>

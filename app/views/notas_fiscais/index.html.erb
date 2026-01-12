@@ -1,0 +1,39 @@
+<div class="container">
+  <div class="header">
+    <h1>Notas Fiscais</h1>
+    <%= link_to "Nova Nota Fiscal", new_nota_fiscal_path, class: "btn btn-primary" %>
+  </div>
+
+  <% if @notas_fiscais.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Número</th>
+          <th>Série</th>
+          <th>Data Emissão</th>
+          <th>Valor Total</th>
+          <th>Valor Base Cálculo</th>
+          <th>Tipo</th>
+          <th>CNPJ Emitente</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @notas_fiscais.each do |nota| %>
+          <tr>
+            <td><%= nota.numero %></td>
+            <td><%= nota.serie %></td>
+            <td><%= nota.data_emissao.strftime("%d/%m/%Y") %></td>
+            <td><%= number_to_currency(nota.valor_total) %></td>
+            <td><%= number_to_currency(nota.valor_base_calculo) %></td>
+            <td><%= nota.tipo.humanize %></td>
+            <td><%= nota.cnpj_emitente %></td>
+            <td><%= link_to "Ver", nota, class: "btn btn-sm" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>Nenhuma nota fiscal cadastrada.</p>
+  <% end %>
+</div>
