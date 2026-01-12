@@ -1,0 +1,34 @@
+<div class="container">
+  <div class="header">
+    <h1>Nova Apuração</h1>
+    <%= link_to "Voltar", apuracoes_path, class: "btn" %>
+  </div>
+
+  <%= form_with model: @apuracao, local: true do |form| %>
+    <% if @apuracao.errors.any? %>
+      <div class="alert alert-error">
+        <h2><%= pluralize(@apuracao.errors.count, "erro") %> impediram esta apuração de ser salva:</h2>
+        <ul>
+          <% @apuracao.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group">
+      <%= form.label :mes_referencia, "Mês de Referência" %>
+      <%= form.select :mes_referencia, options_for_select((1..12).map { |m| [I18n.t("date.month_names")[m], m] }, @apuracao.mes_referencia), { prompt: "Selecione o mês" }, { class: "form-control" } %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :ano_referencia, "Ano de Referência" %>
+      <%= form.number_field :ano_referencia, value: @apuracao.ano_referencia || Date.current.year, min: 2000, max: 2100, class: "form-control" %>
+    </div>
+
+    <div class="form-actions">
+      <%= form.submit "Criar Apuração", class: "btn btn-primary" %>
+      <%= link_to "Cancelar", apuracoes_path, class: "btn" %>
+    </div>
+  <% end %>
+</div>

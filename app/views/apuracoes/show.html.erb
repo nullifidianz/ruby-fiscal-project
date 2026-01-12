@@ -1,0 +1,88 @@
+<div class="container">
+  <div class="header">
+    <h1>Apuração - <%= "#{@apuracao.mes_referencia.to_s.rjust(2, '0')}/#{@apuracao.ano_referencia}" %></h1>
+    <%= link_to "Voltar", apuracoes_path, class: "btn" %>
+  </div>
+
+  <% if notice %>
+    <div class="alert alert-success"><%= notice %></div>
+  <% end %>
+
+  <% if alert %>
+    <div class="alert alert-error"><%= alert %></div>
+  <% end %>
+
+  <div class="card">
+    <dl>
+      <dt>Período:</dt>
+      <dd><%= "#{@apuracao.mes_referencia.to_s.rjust(2, '0')}/#{@apuracao.ano_referencia}" %></dd>
+
+      <dt>Data Início:</dt>
+      <dd><%= @apuracao.data_inicio.strftime("%d/%m/%Y") %></dd>
+
+      <dt>Data Fim:</dt>
+      <dd><%= @apuracao.data_fim.strftime("%d/%m/%Y") %></dd>
+
+      <dt>Receita Bruta:</dt>
+      <dd><%= number_to_currency(@apuracao.receita_bruta) %></dd>
+
+      <dt>Valor DAS:</dt>
+      <dd><strong><%= number_to_currency(@apuracao.valor_das) %></strong></dd>
+
+      <dt>Status:</dt>
+      <dd>
+        <span class="status-badge <%= @apuracao.status %>">
+          <%= @apuracao.status.humanize %>
+        </span>
+      </dd>
+
+      <% if @apuracao.finalizada? && @apuracao.finalizada_em %>
+        <dt>Finalizada em:</dt>
+        <dd><%= @apuracao.finalizada_em.strftime("%d/%m/%Y %H:%M") %></dd>
+      <% end %>
+    </dl>
+
+    <% unless @apuracao.finalizada? %>
+      <div style="margin-top: 20px; display: flex; gap: 10px;">
+        <%= button_to "Processar Notas", processar_apuracao_path(@apuracao), method: :post, class: "btn btn-warning" %>
+        <%= button_to "Finalizar Apuração", finalizar_apuracao_path(@apuracao), method: :post, class: "btn btn-success" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @apuracao.notas_fiscais.any? %>
+    <h2 style="margin-top: 30px; margin-bottom: 15px;">Notas Fiscais Incluídas (<%= @apuracao.notas_fiscais.count %>)</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Número</th>
+          <th>Série</th>
+          <th>Data Emissão</th>
+          <th>Valor Total</th>
+          <th>Valor Base Cálculo</th>
+          <th>CNPJ Emitente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @apuracao.notas_fiscais.each do |nota| %>
+          <tr>
+            <td><%= nota.numero %></td>
+            <td><%= nota.serie %></td>
+            <td><%= nota.data_emissao.strftime("%d/%m/%Y") %></td>
+            <td><%= number_to_currency(nota.valor_total) %></td>
+            <td><%= number_to_currency(nota.valor_base_calculo) %></td>
+            <td><%= nota.cnpj_emitente %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p style="margin-top: 20px;">Nenhuma nota fiscal processada ainda.</p>
+  <% end %>
+
+  <% if @apuracao.finalizada? %>
+    <div style="margin-top: 30px;">
+      <%= link_to "Ver Relatório", relatorio_path(@apuracao), class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,47 @@
+<div class="container">
+  <div class="header">
+    <h1>Apurações</h1>
+    <%= link_to "Nova Apuração", new_apuracao_path, class: "btn btn-primary" %>
+  </div>
+
+  <% if @apuracoes.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Período</th>
+          <th>Data Início</th>
+          <th>Data Fim</th>
+          <th>Receita Bruta</th>
+          <th>Valor DAS</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @apuracoes.each do |apuracao| %>
+          <tr>
+            <td><%= "#{apuracao.mes_referencia.to_s.rjust(2, '0')}/#{apuracao.ano_referencia}" %></td>
+            <td><%= apuracao.data_inicio.strftime("%d/%m/%Y") %></td>
+            <td><%= apuracao.data_fim.strftime("%d/%m/%Y") %></td>
+            <td><%= number_to_currency(apuracao.receita_bruta) %></td>
+            <td><%= number_to_currency(apuracao.valor_das) %></td>
+            <td>
+              <span class="status-badge <%= apuracao.status %>">
+                <%= apuracao.status.humanize %>
+              </span>
+            </td>
+            <td>
+              <%= link_to "Ver", apuracao, class: "btn btn-sm" %>
+              <% unless apuracao.finalizada? %>
+                <%= button_to "Processar", processar_apuracao_path(apuracao), method: :post, class: "btn btn-sm btn-warning", form: { style: "display: inline;" } %>
+                <%= button_to "Finalizar", finalizar_apuracao_path(apuracao), method: :post, class: "btn btn-sm btn-success", form: { style: "display: inline;" } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>Nenhuma apuração cadastrada.</p>
+  <% end %>
+</div>
